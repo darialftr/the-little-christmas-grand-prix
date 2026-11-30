@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Christmas GP — Atelier</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#15271f;color:#fff5e5;font:15px system-ui,sans-serif}.wrap{max-width:850px;margin:auto;padding:22px 16px 60px}h1{font-size:30px;margin:5px 0}p{color:#c6d1c5;line-height:1.5}.notice{background:#263f32;border:1px solid #526b55;padding:13px;border-radius:12px;margin:16px 0}.day{background:#20392d;border:1px solid #ffffff22;border-radius:16px;padding:16px;margin:12px 0}.day h2{font-size:18px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(max-width:600px){.grid{grid-template-columns:1fr}}label{display:block;font-size:12px;color:#e8c987;font-weight:700;margin:9px 0 5px}input,textarea,select{width:100%;padding:11px;border:1px solid #ffffff35;border-radius:9px;background:#14271f;color:white;font:14px system-ui}textarea{min-height:95px;resize:vertical}.wide{grid-column:1/-1}button{border:0;border-radius:11px;padding:12px 16px;font-weight:800;cursor:pointer}.primary{background:#e5bd75;color:#25382b}.secondary{background:#345442;color:white}.actions{display:flex;gap:9px;flex-wrap:wrap;position:sticky;bottom:8px;background:#15271fe8;padding:10px 0;backdrop-filter:blur(8px)}small{color:#aabcae}
+</style>
+</head>
+<body><div class="wrap">
+<p>🏁 YOUR PRIVATE WORKSHOP</p><h1>The Little Christmas Grand Prix</h1>
+<p>Completează surprizele aici. La final apasă „Descarcă surprises.js” și înlocuiește fișierul cu același nume din repository. Acest atelier este un fișier local: nu îl încărca în versiunea pe care o va vedea iubitul tău.</p>
+<div class="notice"><b>Important:</b> acest editor nu trimite automat conținutul pe site. El generează fișierul <code>surprises.js</code>, pe care îl încarci tu în GitHub. Fotografiile și audio trebuie încărcate separat în folderele <code>assets/photos</code> și <code>assets/audio</code>.</div>
+<div id="editor"></div>
+<div class="actions"><button class="primary" id="download">⬇ Descarcă surprises.js</button><button class="secondary" id="reset">Resetează la șablon</button></div>
+<small>Editorul salvează automat modificările în memoria browserului de pe acest dispozitiv. Păstrează și o copie exportată.</small>
+</div>
+<script>
+const defaults = [
+["The Driver's Welcome Pack","A little surprise is waiting for you…","🪪","welcome"],["A Little Sugar Rush","A little something sweet, just for you.","🍫","physical"],["A Moment in Time","One of my favourite memories of us.","📸","memory"],["Solo Christmas Movie Night","Tonight's mission: get cozy, grab a snack and enjoy a Christmas movie.","🎬","movie"],["A Letter for You","A few words I wanted you to have.","💌","letter"],["Our Soundtrack","A little collection of songs that remind me of us.","🎧","playlist"],["The Hug Pit Stop","Redeem this whenever you need a hug.","🫂","voucher"],["Christmas Treat","A tiny taste of Christmas.","🍪","physical"],["10 Reasons","Ten little reasons why you're special to me.","❤️","reasons"],["A Guitar Challenge","Your musical mission: learn this song on guitar.","🎸","song"],["A Hidden Memory","A memory worth keeping close.","🖼️","memory"],["Your Choice, Driver","You choose the date activity. I'll take care of it.","🎟️","voucher"],["A Voice from Me","Press play. I have something to tell you.","📻","audio"],["Coffee Date with Dăriuța","A coffee date with your favourite girl.","☕","voucher"],["The Inside Joke Award","An award for a very serious achievement.","🏆","award"],["A Little Memory","One moment, one story, a lot of feelings.","🧸","letter"],["Sweet Pit Stop","A sweet little pit stop just for you.","🍬","physical"],["The Secret Mission","Follow the clues to find your little treasure.","🗺️","clues"],["The Mystery Envelope","Three little notes are waiting for you.","✉️","envelope"],["Recharge Station","A little time to relax. Voucher for a massage.","💆","voucher"],["How Well Do You Know Us?","Let's see how good your memory is…","🧩","quiz"],["A Tiny Treasure","A tiny handmade treasure, picked just for you.","🎄","physical"],["One More Thing…","One last little stop before the finish line.","✨","letter"],["The Final Lap","You made it to the finish line. This one is special.","🏁","final"]
+];
+const types=["welcome","physical","memory","movie","letter","playlist","voucher","reasons","song","audio","award","clues","envelope","quiz","final"];
+const key="christmasGP_editor_data";
+let data=JSON.parse(localStorage.getItem(key)||"null")||defaults.map((x,i)=>({day:i+1,title:x[0],description:x[1],emoji:x[2],type:x[3],text:"",image:"",audio:"",link:"",redeemOn:"",items:[],clues:[],questions:[],buttonText:"Open your surprise"}));
+const editor=document.getElementById("editor");
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function field(i,k,label,wide=false,area=false){let v=data[i][k]||"";return `<div class="${wide?"wide":""}"><label>${label}</label>${area?`<textarea data-i="${i}" data-k="${k}">${esc(v)}</textarea>`:`<input data-i="${i}" data-k="${k}" value="${esc(v)}">`}</div>`}
+function render(){
+ editor.innerHTML=data.map((d,i)=>`<section class="day"><h2>DAY ${String(i+1).padStart(2,"0")} — ${esc(d.title)}</h2><div class="grid">
+ ${field(i,"title","Titlul surprizei")}${field(i,"emoji","Emoji")}
+ <div><label>Tipul surprizei</label><select data-i="${i}" data-k="type">${types.map(t=>`<option ${d.type===t?"selected":""}>${t}</option>`).join("")}</select></div>
+ ${field(i,"description","Descriere scurtă",true,true)}
+ ${field(i,"text","Textul principal / scrisoarea",true,true)}
+ ${field(i,"image","Calea fotografiei (ex. assets/photos/memory-01.jpg)")}
+ ${field(i,"audio","Calea înregistrării (ex. assets/audio/message.mp3)")}
+ ${field(i,"link","Link (playlist, film, melodie etc.)")}
+ ${field(i,"redeemOn","Data voucherului (ex. 4 decembrie, ora 17:00)")}
+ ${field(i,"buttonText","Textul butonului")}
+ </div></section>`).join("");
+ editor.querySelectorAll("[data-i]").forEach(el=>el.addEventListener("input",()=>{
+ const i=Number(el.dataset.i),k=el.dataset.k;data[i][k]=el.value;localStorage.setItem(key,JSON.stringify(data));
+ }));
+}
+document.getElementById("download").onclick=()=>{
+ const output="/* Exported from your private Christmas GP Atelier. */\nwindow.SURPRISES = "+JSON.stringify(data,null,2)+";\n";
+ const blob=new Blob([output],{type:"text/javascript;charset=utf-8"});
+ const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="surprises.js";a.click();URL.revokeObjectURL(url);
+};
+document.getElementById("reset").onclick=()=>{if(confirm("Resetezi toate textele la șablon?")){localStorage.removeItem(key);location.reload();}};
+render();
+</script></body></html>
