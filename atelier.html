@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Christmas GP — Atelier</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#15271f;color:#fff5e5;font:15px system-ui,sans-serif}.wrap{max-width:900px;margin:auto;padding:22px 16px 70px}h1{font-size:30px;margin:5px 0}p{color:#c6d1c5;line-height:1.5}.notice{background:#263f32;border:1px solid #526b55;padding:13px;border-radius:12px;margin:16px 0}.day{background:#20392d;border:1px solid #ffffff22;border-radius:16px;padding:16px;margin:12px 0}.day h2{font-size:18px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(max-width:600px){.grid{grid-template-columns:1fr}}label{display:block;font-size:12px;color:#e8c987;font-weight:700;margin:9px 0 5px}input,textarea,select{width:100%;padding:11px;border:1px solid #ffffff35;border-radius:9px;background:#14271f;color:white;font:14px system-ui}textarea{min-height:95px;resize:vertical}.wide{grid-column:1/-1}button{border:0;border-radius:11px;padding:12px 16px;font-weight:800;cursor:pointer}.primary{background:#e5bd75;color:#25382b}.secondary{background:#345442;color:white}.preview{background:#d94b43;color:white}.actions{display:flex;gap:9px;flex-wrap:wrap;position:sticky;bottom:8px;background:#15271fe8;padding:10px 0;backdrop-filter:blur(8px);z-index:4}small,.hint{color:#aabcae;font-size:12px}.json-field{min-height:190px;font-family:ui-monospace,monospace;font-size:12px;line-height:1.5}.status{font-size:11px;color:#f0c77d;margin-top:5px}.day-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+</style></head><body><div class="wrap">
+<p>🏁 YOUR PRIVATE WORKSHOP</p><h1>The Little Christmas Grand Prix</h1>
+<p>Editează aici cele 24 de surprize. Modificările se salvează automat în browserul acestui dispozitiv. La final descarcă <code>surprises.js</code> și înlocuiește fișierul cu același nume din repository.</p>
+<div class="notice"><b>Important:</b> Atelierul este editorul tău. Nu îl încărca în versiunea publică dacă nu vrei ca David să îl poată accesa. Preview-ul arată exact interfața publică și nu marchează zilele ca deschise. Fotografiile și înregistrările se încarcă separat în <code>assets/photos</code> și <code>assets/audio</code>.</div>
+<div class="notice"><b>Pentru întrebări și indicii:</b> la zilele 11, 18 și 21 poți edita câmpurile JSON. Păstrează formatul și ghilimelele; fiecare întrebare trebuie să aibă o listă <code>options</code>. La quizul din ziua 21, <code>answer</code> este poziția răspunsului corect, numerotată de la 0.</div>
+<div id="editor"></div><div class="actions"><button class="primary" id="download">⬇ Descarcă surprises.js</button><button class="secondary" id="reset">Resetează la fișierul inițial</button><button class="preview" id="preview-all">👁 Preview calendar</button></div><small>Recomandare: după fiecare sesiune, descarcă o copie de siguranță a fișierului.</small>
+</div>
+<script src="surprises.js"></script><script>
+const key='christmasGP_editor_data';
+const types=['welcome','physical','memory','movie','letter','playlist','voucher','reasons','song','audio','award','clues','envelope','quiz','final'];
+const initial=Array.isArray(window.SURPRISES)?window.SURPRISES:[];
+let data;try{
+ const saved=JSON.parse(localStorage.getItem(key)||'null');
+ if(Array.isArray(saved)&&saved.length&&initial.length){
+  data=initial.map((base,i)=>{const old=saved[i]||{}, merged={...base,...old};
+   if([11,21].includes(i+1)&&(!Array.isArray(old.questions)||!old.questions.length))merged.questions=base.questions||[];
+   if(i+1===18){if(!Array.isArray(old.clues)||!old.clues.length)merged.clues=base.clues||[];if(!old.completionText)merged.completionText=base.completionText||'';}
+   if(i+1===23){merged.title=base.title;merged.text=base.text;merged.description=base.description;merged.emoji=base.emoji;}
+   return merged;
+  });
+ } else data=initial;
+}catch(e){data=initial;}
+if(!Array.isArray(data)||!data.length)data=Array.from({length:24},(_,i)=>({day:i+1,title:'Surprise '+(i+1),description:'',emoji:'🎁',type:'physical',text:'',image:'',audio:'',link:'',redeemOn:'',items:[],clues:[],questions:[],buttonText:'Open your surprise'}));
+localStorage.setItem(key,JSON.stringify(data));
+const editor=document.getElementById('editor');
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function save(){localStorage.setItem(key,JSON.stringify(data));}
+function field(i,k,label,wide=false,area=false){const v=data[i][k]??'';return `<div class="${wide?'wide':''}"><label>${label}</label>${area?`<textarea data-i="${i}" data-k="${k}">${esc(v)}</textarea>`:`<input data-i="${i}" data-k="${k}" value="${esc(v)}">`}</div>`;}
+function jsonField(i,k,label,help){const v=JSON.stringify(data[i][k]||[],null,2);return `<div class="wide"><label>${label}</label><textarea class="json-field" data-i="${i}" data-json="${k}">${esc(v)}</textarea><div class="hint">${help}</div><div class="status" data-status="${i}-${k}"></div></div>`;}
+function render(){editor.innerHTML=data.map((d,i)=>`<section class="day"><h2>DAY ${String(i+1).padStart(2,'0')} — ${esc(d.title)}</h2><div class="grid">
+${field(i,'title','Titlul surprizei')}${field(i,'emoji','Emoji')}
+<div><label>Tipul surprizei</label><select data-i="${i}" data-k="type">${types.map(t=>`<option value="${t}" ${d.type===t?'selected':''}>${t}</option>`).join('')}</select></div>
+${field(i,'description','Descriere scurtă',true,true)}${field(i,'text','Textul principal / scrisoarea',true,true)}
+${field(i,'image','Calea fotografiei')}${field(i,'audio','Calea înregistrării')}${field(i,'link','Link (playlist, film, melodie etc.)')}${field(i,'redeemOn','Data voucherului')}${field(i,'buttonText','Textul butonului')}
+${[11,21].includes(i+1)?jsonField(i,'questions','Întrebări (JSON)',i+1===11?'Format: [{"question":"...","options":["...","..."]}].':'Pentru ziua 21 adaugă și "answer": 0 pentru prima variantă, 1 pentru a doua etc.'):''}
+${i+1===18?jsonField(i,'clues','Indiciile (JSON)','Listă de texte, în ordinea în care David trebuie să le găsească.')+field(i,'completionText','Mesajul de final al misiunii',true,true):''}
+</div><div class="day-actions"><button class="secondary" type="button" data-preview="${i+1}">👁 Vezi ziua ${i+1}</button></div></section>`).join('');
+editor.querySelectorAll('[data-i][data-k]').forEach(el=>{el.addEventListener('input',()=>{data[Number(el.dataset.i)][el.dataset.k]=el.value;save();});});
+editor.querySelectorAll('[data-json]').forEach(el=>{el.addEventListener('input',()=>{const i=Number(el.dataset.i),k=el.dataset.json,status=editor.querySelector(`[data-status="${i}-${k}"]`);try{const parsed=JSON.parse(el.value);if(!Array.isArray(parsed))throw new Error('Trebuie să fie o listă [ ].');data[i][k]=parsed;save();status.textContent='✓ JSON valid și salvat';}catch(err){status.textContent='JSON incomplet sau invalid: '+err.message;}});});
+editor.querySelectorAll('[data-preview]').forEach(btn=>btn.addEventListener('click',()=>{save();location.href='index.html?preview=1&day='+btn.dataset.preview;}));
+}
+document.getElementById('download').onclick=()=>{save();const output='/* Exported from your private Christmas GP Atelier. */\nwindow.SURPRISES = '+JSON.stringify(data,null,2)+';\n';const blob=new Blob([output],{type:'text/javascript;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='surprises.js';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);};
+document.getElementById('reset').onclick=()=>{if(confirm('Ștergi modificările salvate în acest browser și revii la fișierul surprises.js încărcat pe site?')){localStorage.removeItem(key);location.reload();}};
+document.getElementById('preview-all').onclick=()=>{save();location.href='index.html?preview=1';};
+render();
+</script></body></html>
