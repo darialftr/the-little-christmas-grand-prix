@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#14251f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Christmas GP">
+  <title>The Little Christmas Grand Prix</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="snow-layer" aria-hidden="true"></div>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Home">
+        <span class="brand-car">🏎️</span>
+        <span>THE LITTLE <b>CHRISTMAS GP</b></span>
+      </a>
+      <span class="season-pill"><span class="live-dot"></span> CHRISTMAS SEASON</span>
+    </header>
+
+    <main>
+      <section class="hero" id="home">
+        <div class="hero-garland">✦　🎄　✧　🎄　✦　🎄　✧</div>
+        <div class="hero-copy">
+          <p class="eyebrow">A LITTLE ADVENTURE MADE JUST FOR YOU</p>
+          <h1>Ready, set,<br><em>Christmas!</em></h1>
+          <p class="hero-text">24 little stops. 24 little surprises.<br>One very special driver.</p>
+          <div class="hero-meta">
+            <span>🏁 DECEMBER 1 — 24</span>
+            <span>❄️ 2026 EDITION</span>
+          </div>
+        </div>
+        <div class="hero-art" aria-label="Illustration of a red racing car">
+          <div class="moon"></div>
+          <div class="hill hill-back"></div>
+          <div class="hill hill-front"></div>
+          <div class="tree tree-one">🎄</div><div class="tree tree-two">🎄</div>
+          <div class="gift gift-one">🎁</div><div class="gift gift-two">🎁</div>
+          <div class="road"></div>
+          <div class="cartoon-car"><span class="car-number">01</span><span class="car-window"></span><span class="wheel wheel-a"></span><span class="wheel wheel-b"></span></div>
+          <span class="spark spark-a">✦</span><span class="spark spark-b">✧</span><span class="spark spark-c">✦</span>
+        </div>
+        <div class="hero-bottom">
+          <div><span class="tiny-label">YOUR CHRISTMAS JOURNEY</span><strong id="progress-label">0 / 24 STOPS COMPLETED</strong></div>
+          <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        </div>
+      </section>
+
+      <section class="story-intro">
+        <div class="story-icon">📖</div>
+        <div><p class="eyebrow">THE STORY SO FAR</p><h2 id="story-heading">A little journey begins…</h2><p id="story-copy">Somewhere beyond the snowy mountains, a tiny red racing car is getting ready for its most magical season yet.</p></div>
+      </section>
+
+      <section class="calendar-section" id="calendar">
+        <div class="section-heading">
+          <div><p class="eyebrow">YOUR ADVENT CALENDAR</p><h2>The Christmas Route</h2></div>
+          <span class="route-tag">24 STOPS <span>↗</span></span>
+        </div>
+        <div class="route-note"><span>🚦</span><p>One new stop opens each day. Come back tomorrow for the next surprise!</p></div>
+        <div class="calendar-grid" id="calendar-grid" aria-live="polite"></div>
+      </section>
+
+      <section class="finish-banner">
+        <div class="finish-stars">✦　✧　✦</div>
+        <span class="eyebrow">THE FINISH LINE</span>
+        <h2>Every little stop<br>brings us closer to Christmas.</h2>
+        <p>Made with a whole lot of love. ❤️</p>
+        <div class="finish-car">🏎️　🎄　🏁</div>
+      </section>
+    </main>
+    <footer>THE LITTLE CHRISTMAS GRAND PRIX <span>·</span> MADE WITH LOVE</footer>
+  </div>
+
+  <div class="modal-backdrop" id="surprise-modal" aria-hidden="true">
+    <article class="surprise-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" id="modal-close" aria-label="Close">×</button>
+      <div class="modal-confetti">✦　❄　✧　❄　✦</div>
+      <div class="modal-day" id="modal-day">STOP 01</div>
+      <div class="modal-emoji" id="modal-emoji">🎁</div>
+      <p class="eyebrow" id="modal-kicker">A LITTLE SURPRISE</p>
+      <h2 id="modal-title">Your surprise</h2>
+      <div class="modal-content" id="modal-content"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </article>
+  </div>
+  <script src="surprises.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
